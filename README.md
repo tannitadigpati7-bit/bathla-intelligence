@@ -87,7 +87,7 @@ You should see:
 ```
   Bathla Intelligence is running
   Open http://localhost:3000 in your browser
-  Data: 20 records from 3 file(s) in ./data
+  Data: 21 records from 3 file(s) in ./data
   Model: gemini-helium
   Key: set
 ```
