@@ -88,7 +88,7 @@ You should see:
   Bathla Intelligence is running
   Open http://localhost:3000 in your browser
   Data: 20 records from 3 file(s) in ./data
-  Model: gemini-2.5-flash
+  Model: gemini-helium
   Key: set
 ```
 
@@ -200,7 +200,7 @@ What is not included on purpose: no login, no database, no file uploads, no memo
 
 **"The model call failed: ... 400" or "API key not valid"** — the key is wrong or was deleted. Make a new one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 
-**"The model call failed: ... 404"** — the model name does not exist for your key. Set `GEMINI_MODEL` in `.env` to another model, for example `gemini-2.0-flash`, and restart.
+**"The model call failed: ... 404"** — the model name does not exist for your key. Set `GEMINI_MODEL` in `.env` to another model, for example `gemini-3.5-flash-lite`, and restart.
 
 **It refuses a question the files do answer** — the wording probably does not match the file's words. Use the words the file uses (a product name, a month, a column name). If it still refuses, the file may not have loaded: check `/api/health`.
 
