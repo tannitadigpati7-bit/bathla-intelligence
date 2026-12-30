@@ -19,7 +19,8 @@ const MIN_SCORE = 1.2;          // below this the app refuses instead of guessin
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_BODY_BYTES = 64 * 1024;
 
-const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+// Gemini's current free-tier models, newest first. If one is retired the next one is tried.
+const DEFAULT_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
 
 const SUPPORTED_EXTENSIONS = new Set(['.csv', '.tsv', '.json', '.md', '.markdown', '.txt']);
 
@@ -491,12 +492,12 @@ async function callGemini(prompt) {
   }
 
   const base = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
+  const endpoint = `${base}/v1beta/interactions`;
   const candidates = [...new Set([process.env.GEMINI_MODEL, ...DEFAULT_MODELS].filter(Boolean))];
 
   let lastError = null;
 
   for (const model of candidates) {
-    const endpoint = `${base}/v1beta/models/${model}:generateContent`;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -505,21 +506,33 @@ async function callGemini(prompt) {
           'x-goog-api-key': apiKey
         },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.1, topP: 0.9, maxOutputTokens: 900 }
+          model,
+          system_instruction: SYSTEM_PROMPT,
+          input: prompt,
+          generation_config: { max_output_tokens: 900, thinking_level: 'low' }
         }),
-        signal: AbortSignal.timeout(45000)
+        signal: AbortSignal.timeout(60000)
       });
 
       const raw = await response.text();
 
       if (!response.ok) {
-        const error = new Error(`Gemini (${model}) replied ${response.status}: ${shorten(raw, 300)}`);
+        let apiMessage = shorten(raw, 300);
+        try {
+          const parsedError = JSON.parse(raw);
+          if (parsedError && parsedError.error && parsedError.error.message) apiMessage = parsedError.error.message;
+        } catch (err) {
+          // not JSON, keep the raw text
+        }
+        const error = new Error(`Gemini (${model}) replied ${response.status}: ${apiMessage}`);
         error.status = response.status;
         error.code = 'MODEL_ERROR';
         lastError = error;
-        if (response.status === 404 || response.status === 400) continue; // unknown model, try the next one
+
+        // a rejected key is not a model problem: stop instead of trying the other models
+        if (/api key|API_KEY_INVALID|unauthenticated|permission/i.test(apiMessage)) throw error;
+        // a retired model name should not stop the app: try the next one
+        if (response.status === 404 || response.status === 400) continue;
         throw error;
       }
 
@@ -531,8 +544,20 @@ async function callGemini(prompt) {
         continue;
       }
 
-      const answer = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
-        .map((part) => part.text || '')
+      if (data.status === 'failed') {
+        lastError = Object.assign(
+          new Error(`Gemini (${model}) failed: ${shorten(JSON.stringify(data.error || data), 300)}`),
+          { code: 'MODEL_ERROR' }
+        );
+        continue;
+      }
+
+      // The Interactions API answers with steps; the text lives in the model_output steps.
+      const answer = (Array.isArray(data.steps) ? data.steps : [])
+        .filter((step) => step && (step.type === 'model_output' || step.type === undefined))
+        .reduce((parts, step) => parts.concat(Array.isArray(step.content) ? step.content : []), [])
+        .filter((part) => part && part.type === 'text' && typeof part.text === 'string')
+        .map((part) => part.text)
         .join('')
         .trim();
 
@@ -708,10 +733,14 @@ async function handleChat(request, response) {
     });
   } catch (err) {
     log('Gemini call failed:', err.message);
-    const friendly =
-      err.code === 'NO_KEY'
-        ? 'No Gemini API key is set. Put it in .env and restart.'
-        : `The model call failed: ${shorten(err.message, 300)}`;
+    let friendly;
+    if (err.code === 'NO_KEY') {
+      friendly = 'No Gemini API key is set. Put it in .env and restart.';
+    } else if (/api key|API_KEY_INVALID|unauthenticated/i.test(err.message || '')) {
+      friendly = 'Gemini rejected the API key. Check GEMINI_API_KEY in .env, or make a new key at https://aistudio.google.com/apikey, then restart the app.';
+    } else {
+      friendly = `The model call failed: ${shorten(err.message, 300)}`;
+    }
     sendJson(response, 502, {
       error: friendly,
       answer:
