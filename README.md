@@ -8,6 +8,17 @@ It is deliberately small: one server file, one web page, no install step, no dat
 
 ---
 
+## Step 0: Get the files onto your computer
+
+The code lives at [github.com/tannitadigpati7-bit/bathla-intelligence](https://github.com/tannitadigpati7-bit/bathla-intelligence).
+
+- **Simplest:** open that page, click the green **Code** button, then **Download ZIP**. Unzip it wherever you keep projects. You get a folder called `bathla-intelligence-main`.
+- **If you use git:** `git clone https://github.com/tannitadigpati7-bit/bathla-intelligence.git`
+
+Everything below assumes your terminal is open inside that folder.
+
+---
+
 ## What you need
 
 1. **Node.js 18 or newer.** Free.
