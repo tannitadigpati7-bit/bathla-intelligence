@@ -1,0 +1,15 @@
+# Your key lives here. Never commit it.
+.env
+.env.local
+.env.*.local
+
+# Node noise
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
