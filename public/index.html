@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bathla Intelligence</title>
+<style>
+  :root {
+    --ink: #1b1d21;
+    --muted: #6b7280;
+    --line: #e4e6eb;
+    --paper: #ffffff;
+    --wash: #f6f7f9;
+    --accent: #1f5f4b;
+    --accent-soft: #e8f1ec;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3e0;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--wash);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 14px; letter-spacing: .02em;
+  }
+  .titles h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  .titles p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .status {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #c9ccd3; }
+  .dot.ok { background: #2f9e6f; }
+  .dot.bad { background: #cf5b3f; }
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 18px 8px;
+  }
+  .thread { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .msg { display: flex; gap: 10px; }
+  .msg .who {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+    display: grid; place-items: center; font-size: 11.5px; font-weight: 650;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .msg.user .who { background: #eceef2; color: #4b5563; }
+  .body { min-width: 0; }
+  .bubble {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+  .msg.user .bubble { background: #eef1f5; border-color: #e2e6ec; }
+  .bubble.refused { background: var(--warn-soft); border-color: #f0dfc2; }
+  .sources { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .sources summary { cursor: pointer; user-select: none; }
+  .sources ul { margin: 8px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .sources li { line-height: 1.45; }
+  .sources code { font-size: 12px; color: #334155; background: #f1f3f6; padding: 1px 5px; border-radius: 5px; }
+  .sources .preview { color: #7a8190; }
+  .meta { margin-top: 6px; font-size: 11.5px; color: #9aa1ad; }
+  .banner {
+    max-width: 760px; margin: 0 auto 18px;
+    background: var(--warn-soft);
+    border: 1px solid #f0dfc2;
+    color: var(--warn);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+  .banner strong { color: #6d4700; }
+  form {
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    padding: 12px 18px 16px;
+  }
+  .composer { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+  textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    min-height: 46px;
+    max-height: 160px;
+    outline: none;
+  }
+  textarea:focus { border-color: #b9c2bf; box-shadow: 0 0 0 3px rgba(31,95,75,.08); }
+  button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { max-width: 760px; margin: 8px auto 0; font-size: 11.5px; color: #9aa1ad; }
+  .typing { display: inline-flex; gap: 4px; align-items: center; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: #b6bcc6;
+    animation: bob 1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: .15s; }
+  .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 0%, 80%, 100% { transform: translateY(0); opacity: .6; } 40% { transform: translateY(-4px); opacity: 1; } }
+  @media (max-width: 520px) {
+    .titles p { display: none; }
+    main { padding: 16px 12px 4px; }
+    form { padding: 10px 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">BI</div>
+  <div class="titles">
+    <h1>Bathla Intelligence</h1>
+    <p>Answers only from the files in the data folder. Every answer shows its source.</p>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">checking data…</span></div>
+</header>
+
+<main id="main">
+  <div class="thread" id="thread">
+    <div class="msg bot">
+      <div class="who">BI</div>
+      <div class="body">
+        <div class="bubble">Ask me about sales, products, stock or company policy. I read the files in the data folder and cite the file and row or section I used. If the answer is not in those files, I will say so instead of guessing.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<form id="composer">
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Ask something, e.g. What were Amazon's net sales in November?" autofocus></textarea>
+    <button id="send" type="submit">Ask</button>
+  </div>
+  <div class="hint">Enter sends, Shift+Enter adds a line. Numbers come from the files, never from the model's memory.</div>
+</form>
+
+<script>
+(function () {
+  var thread = document.getElementById('thread');
+  var form = document.getElementById('composer');
+  var input = document.getElementById('input');
+  var sendButton = document.getElementById('send');
+  var dot = document.getElementById('dot');
+  var statusText = document.getElementById('statusText');
+  var history = [];
+  var busy = false;
+
+  function scrollToEnd() {
+    var main = document.getElementById('main');
+    main.scrollTop = main.scrollHeight;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function addBubble(role, text) {
+    var msg = el('div', 'msg ' + role);
+    msg.appendChild(el('div', 'who', role === 'user' ? 'You' : 'BI'));
+    var body = el('div', 'body');
+    var bubble = el('div', 'bubble', text);
+    body.appendChild(bubble);
+    msg.appendChild(body);
+    thread.appendChild(msg);
+    scrollToEnd();
+    return { msg: msg, body: body, bubble: bubble };
+  }
+
+  function renderSources(body, sources) {
+    if (!sources || !sources.length) return;
+    var wrap = el('details', 'sources');
+    var summary = el('summary', '', 'Sources used (' + sources.length + ')');
+    wrap.appendChild(summary);
+    var list = el('ul');
+    sources.forEach(function (source) {
+      var item = el('li');
+      item.appendChild(el('code', '', source.file + ' · ' + source.locator));
+      item.appendChild(document.createTextNode(' '));
+      item.appendChild(el('span', 'preview', source.preview));
+      list.appendChild(item);
+    });
+    wrap.appendChild(list);
+    body.appendChild(wrap);
+  }
+
+  function renderMeta(body, payload) {
+    var bits = [];
+    if (payload.matched) bits.push(payload.matched + ' source' + (payload.matched === 1 ? '' : 's') + ' matched');
+    if (payload.model) bits.push('answered by ' + payload.model);
+    if (!bits.length) return;
+    body.appendChild(el('div', 'meta', bits.join(' · ')));
+  }
+
+  function showTyping() {
+    var msg = el('div', 'msg bot');
+    msg.appendChild(el('div', 'who', 'BI'));
+    var body = el('div', 'body');
+    var bubble = el('div', 'bubble');
+    var typing = el('span', 'typing');
+    typing.appendChild(el('span'));
+    typing.appendChild(el('span'));
+    typing.appendChild(el('span'));
+    bubble.appendChild(typing);
+    body.appendChild(bubble);
+    msg.appendChild(body);
+    thread.appendChild(msg);
+    scrollToEnd();
+    return msg;
+  }
+
+  function ask(question) {
+    if (busy) return;
+    busy = true;
+    sendButton.disabled = true;
+    addBubble('user', question);
+    input.value = '';
+    input.style.height = 'auto';
+    var typing = showTyping();
+
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: question, history: history })
+    })
+      .then(function (response) {
+        return response.json().then(function (payload) {
+          return { ok: response.ok, payload: payload };
+        });
+      })
+      .then(function (result) {
+        typing.remove();
+        var payload = result.payload || {};
+        var answer = payload.answer || payload.error || 'Something went wrong. Check the terminal running the server.';
+        var view = addBubble('bot', answer);
+        if (payload.refused) view.bubble.classList.add('refused');
+        renderSources(view.body, payload.sources);
+        renderMeta(view.body, payload);
+        history.push({ role: 'user', text: question });
+        history.push({ role: 'assistant', text: answer });
+        if (history.length > 8) history = history.slice(-8);
+      })
+      .catch(function (error) {
+        typing.remove();
+        addBubble('bot', 'Could not reach the server: ' + error.message + '. Is the app still running?');
+      })
+      .then(function () {
+        busy = false;
+        sendButton.disabled = false;
+        input.focus();
+      });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var question = input.value.trim();
+    if (question) ask(question);
+  });
+
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      var question = input.value.trim();
+      if (question) ask(question);
+    }
+  });
+
+  input.addEventListener('input', function () {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  });
+
+  fetch('/api/health')
+    .then(function (response) { return response.json(); })
+    .then(function (data) {
+      dot.className = 'dot ' + (data.records ? 'ok' : 'bad');
+      statusText.textContent = data.records + ' records · ' + data.files.length + ' file' + (data.files.length === 1 ? '' : 's');
+      if (!data.keyConfigured) {
+        var banner = el('div', 'banner');
+        var strong = el('strong', '', 'No Gemini API key yet. ');
+        banner.appendChild(strong);
+        banner.appendChild(document.createTextNode('Search works, but answers need a key. Put GEMINI_API_KEY=... in the .env file next to server.js, restart, and reload this page. A free key comes from aistudio.google.com/apikey.'));
+        thread.parentNode.insertBefore(banner, thread);
+      }
+    })
+    .catch(function () {
+      dot.className = 'dot bad';
+      statusText.textContent = 'server not reachable';
+    });
+})();
+</script>
+</body>
+</html>
