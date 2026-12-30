@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "BTH-CK-24",
+    "name": "Aluminium Pressure Cooker 5L",
+    "category": "Cookware",
+    "mrp_inr": 2899,
+    "launch_date": "2025-08-01",
+    "status": "active",
+    "marketplaces": ["Amazon", "Flipkart"],
+    "warehouse": "Bhiwandi"
+  },
+  {
+    "sku": "BTH-CK-31",
+    "name": "Hard Anodised Kadai 3L",
+    "category": "Cookware",
+    "mrp_inr": 2199,
+    "launch_date": "2026-02-15",
+    "status": "active",
+    "marketplaces": ["Amazon", "Flipkart", "Myntra"],
+    "warehouse": "Bhiwandi"
+  },
+  {
+    "sku": "BTH-ST-08",
+    "name": "Triply Stainless Steel Fry Pan 24cm",
+    "category": "Cookware",
+    "mrp_inr": 3499,
+    "launch_date": "2026-06-10",
+    "status": "active",
+    "marketplaces": ["Amazon", "Myntra"],
+    "warehouse": "Kolkata"
+  },
+  {
+    "sku": "BTH-BT-12",
+    "name": "Insulated Steel Bottle 1L",
+    "category": "Drinkware",
+    "mrp_inr": 1299,
+    "launch_date": "2026-09-05",
+    "status": "active",
+    "marketplaces": ["Amazon", "Flipkart"],
+    "warehouse": "Kolkata"
+  },
+  {
+    "sku": "BTH-BT-19",
+    "name": "Copper Water Bottle 950ml",
+    "category": "Drinkware",
+    "mrp_inr": 1599,
+    "launch_date": "2026-11-01",
+    "status": "paused",
+    "marketplaces": ["Amazon"],
+    "warehouse": "Kolkata"
+  }
+]
